@@ -20,12 +20,36 @@ ENTRY = (
 )
 
 
+def check_length_gate(text: str) -> None:
+    """Gate: the review must be 1-199 characters, per the bounty cap."""
+    if not 1 <= len(text) <= 199:
+        raise ValueError(f"entry length {len(text)} outside 1-199 gate")
+
+
+def check_single_line(text: str) -> None:
+    """Gate: exactly one line -- no newline or carriage return inside."""
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+
+
+def write_entry(text: str) -> str:
+    """Write entry.txt under MAKEFUN_OUTPUT_DIR, else OUT_DIR, else /output."""
+    out_dir = (
+        os.environ.get("MAKEFUN_OUTPUT_DIR")
+        or os.environ.get("OUT_DIR")
+        or "/output"
+    )
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return path
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 199, len(ENTRY)
-    assert "\n" not in ENTRY
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(ENTRY)
+    check_length_gate(ENTRY)
+    check_single_line(ENTRY)
+    write_entry(ENTRY)
 
 
 if __name__ == "__main__":
